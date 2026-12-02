@@ -37,7 +37,7 @@ export const projects: Project[] = [
     },
     stack: ['React', 'Vite', 'Supabase', 'Socket.io'],
     repo: 'https://github.com/saygabbis/DailyWays',
-    live: 'https://dailyways.saygabbis.cloud',
+    live: 'https://dailyways.amysuu.cloud',
   },
   {
     name: 'EVEREST',

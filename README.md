@@ -1,7 +1,7 @@
 # Gabbis-Portfolio
 
 Portfolio da Gabbis (SayGabbis): artes, motion & edição, projetos de código e comissões.
-Site em PT/EN, com modo claro/escuro e bastante animação. No ar em [saygabbis.cloud](https://saygabbis.cloud).
+Site em PT/EN, com modo claro/escuro e bastante animação. No ar em [amysuu.cloud](https://amysuu.cloud).
 
 **Stack:** Vite + TypeScript puro (sem framework), GSAP pras animações, `sharp` + `ffmpeg` pra otimizar as mídias.
 
