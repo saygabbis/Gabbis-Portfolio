@@ -1,9 +1,7 @@
 import { gsap } from 'gsap';
 import { $, $$, each, reducedMotion } from '../core/dom';
-import { magnetic } from '../core/motion';
 import { toggleTheme } from '../core/theme';
 import { lang, setLang, t } from '../i18n';
-import { symbol } from './doodles';
 import { icon } from './icons';
 
 export const NAV = [
@@ -15,92 +13,98 @@ export const NAV = [
   { path: '/about', key: 'about' },
 ] as const;
 
-// cor de cada aba do caderno
-const TAB_COLORS = ['crimson', 'sky', 'orchid', 'crimson', 'sky'];
-
 export function renderHeader() {
   const n = t().nav;
   return `
   <header class="site-header">
-    <div class="header-bar wrap">
-      <a class="logo" href="/" aria-label="Gabbis, ${n.home}">
-        <img class="logo-avatar" src="/media/art/thumb/pfp.webp" alt="" width="46" height="46" />
-        <span class="logo-word">gabbis</span>
+    <nav class="nav-pill" aria-label="${n.label}">
+      <a class="brand" href="/">
+        <img src="/media/art/thumb/pfp.webp" alt="" width="36" height="36" />
+        <span>gabbis</span>
       </a>
-      <nav class="tabs" aria-label="Principal">
-        <ul>
-          ${each(NAV.slice(1), (r, i) => `<li><a class="tab tab-${TAB_COLORS[i]}" href="${r.path}" data-nav="${r.path}">${n[r.key]}</a></li>`)}
-        </ul>
-      </nav>
-      <div class="header-actions">
-        <button class="chip-btn lang-btn" data-action="lang" aria-label="${n.lang}" data-magnetic>${lang() === 'pt' ? 'EN' : 'PT'}</button>
-        <button class="chip-btn theme-btn" data-action="theme" aria-label="${n.theme}" data-magnetic>
-          <span class="theme-sun">${icon('sun')}</span><span class="theme-moon">${icon('moon')}</span>
+      <ul class="nav-links">
+        ${each(NAV, (r) => `<li><a class="navlink" href="${r.path}" data-nav="${r.path}">${n[r.key]}</a></li>`)}
+      </ul>
+      <div class="nav-actions">
+        <button type="button" class="icon-btn lang-btn" data-action="lang" aria-label="${n.lang}" lang="${lang() === 'pt' ? 'en' : 'pt-BR'}">${n.langShort}</button>
+        <button type="button" class="icon-btn theme-btn" data-action="theme" aria-label="${n.theme}">
+          <span class="i-moon">${icon('moon', 18)}</span><span class="i-sun">${icon('sun', 18)}</span>
         </button>
-        <button class="chip-btn menu-btn" data-action="menu" aria-label="${n.menu}" aria-expanded="false" aria-controls="mobile-menu">${icon('menu')}</button>
+        <button type="button" class="icon-btn menu-btn" data-action="menu" aria-label="${n.menu}" aria-expanded="false" aria-controls="mobile-menu">${icon('menu', 18)}</button>
       </div>
-    </div>
-    <div class="mobile-menu" id="mobile-menu" hidden>
-      <ol>
-        ${each(NAV, (r, i) => `<li><a href="${r.path}" data-nav="${r.path}">${symbol(((i % 5) + 1) as 1 | 2 | 3 | 4 | 5)}<span>${n[r.key]}</span></a></li>`)}
-      </ol>
+    </nav>
+    <div class="menu-panel" id="mobile-menu" hidden>
+      <ul>
+        ${each(NAV, (r) => `<li><a href="${r.path}" data-nav="${r.path}"><span>${n[r.key]}</span>${icon('arrow', 18)}</a></li>`)}
+      </ul>
     </div>
   </header>`;
 }
 
+const menuOpen = () => $('.menu-btn')?.getAttribute('aria-expanded') === 'true';
+
 function setMenu(open: boolean) {
-  const menu = $('#mobile-menu')!;
-  const btn = $('.menu-btn')!;
+  const menu = $('#mobile-menu');
+  const btn = $('.menu-btn');
+  if (!menu || !btn || open === menuOpen()) return;
+  const n = t().nav;
   btn.setAttribute('aria-expanded', String(open));
-  btn.innerHTML = icon(open ? 'close' : 'menu');
-  document.documentElement.classList.toggle('menu-open', open);
+  btn.setAttribute('aria-label', open ? n.close : n.menu);
+  btn.innerHTML = icon(open ? 'close' : 'menu', 18);
+  gsap.killTweensOf(menu);
   if (open) {
     menu.hidden = false;
     if (!reducedMotion()) {
-      gsap.fromTo(menu, { yPercent: -100, rotate: -4 }, { yPercent: 0, rotate: 0, duration: 0.6, ease: 'power3.out' });
-      gsap.fromTo($$('li', menu), { x: -30, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.05, duration: 0.45, ease: 'power2.out', delay: 0.15 });
+      gsap.fromTo(menu, { opacity: 0, y: -8, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: 'expo.out' });
+      gsap.fromTo($$('li', menu), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.03, ease: 'power2.out', delay: 0.05 });
     }
-  } else if (!menu.hidden) {
-    if (reducedMotion()) menu.hidden = true;
-    else gsap.to(menu, { yPercent: -100, rotate: 3, duration: 0.4, ease: 'power2.in', onComplete: () => void (menu.hidden = true) });
+  } else if (reducedMotion()) {
+    menu.hidden = true;
+  } else {
+    gsap.to(menu, { opacity: 0, y: -6, duration: 0.18, ease: 'power2.in', onComplete: () => void (menu.hidden = true) });
   }
 }
 
 /** Marca o link da página atual. */
 export function markActive(path: string) {
   $$('[data-nav]').forEach((a) => {
-    const on = a.dataset.nav === path;
-    a.classList.toggle('active', on);
-    if (on) a.setAttribute('aria-current', 'page');
+    if (a.dataset.nav === path) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
 }
 
 let bound = false;
-let stopMagnetic = () => {};
 
 /** Liga o cabeçalho. Pode ser chamada de novo depois de re-renderizar (troca de idioma). */
 export function mountHeader(root: HTMLElement) {
-  stopMagnetic();
-  stopMagnetic = magnetic(root);
-  const onScroll = () => $('.site-header', root)?.classList.toggle('is-scrolled', scrollY > 24);
+  const onScroll = () => $('.site-header', root)?.classList.toggle('is-scrolled', scrollY > 8);
   onScroll();
   if (bound) return;
   bound = true;
 
   root.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
+    const target = e.target as Element;
+    const btn = target.closest<HTMLElement>('[data-action]');
     if (btn?.dataset.action === 'theme') {
       const r = btn.getBoundingClientRect();
       toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
     }
     if (btn?.dataset.action === 'lang') setLang(lang() === 'pt' ? 'en' : 'pt');
-    if (btn?.dataset.action === 'menu') setMenu(btn.getAttribute('aria-expanded') !== 'true');
-    if ((e.target as HTMLElement).closest('#mobile-menu a')) setMenu(false);
+    if (btn?.dataset.action === 'menu') setMenu(!menuOpen());
+    if (target.closest('#mobile-menu a')) setMenu(false);
+  });
+  // fecha o menu ao clicar fora, apertar Esc ou alargar a tela
+  document.addEventListener('click', (e) => {
+    if (menuOpen() && !(e.target as Element).closest('.site-header')) setMenu(false);
   });
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.documentElement.classList.contains('menu-open')) setMenu(false);
+    if (e.key === 'Escape' && menuOpen()) {
+      setMenu(false);
+      $<HTMLElement>('.menu-btn')?.focus();
+    }
   });
-  // cabeçalho ganha fundo de papel depois que rola um pouco
+  matchMedia('(min-width: 980px)').addEventListener('change', (e) => {
+    if (e.matches) setMenu(false);
+  });
   addEventListener('scroll', onScroll, { passive: true });
 }

@@ -1,26 +1,27 @@
+// Ícones de traço (estilo Lucide). Os de preenchimento usam fill no próprio path.
 const paths = {
-  x: '<path d="M4 4l16 16M20 4L4 20" stroke-width="2.6" stroke-linecap="round"/>',
-  instagram:
-    '<rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke-width="2.2"/><circle cx="12" cy="12" r="4" stroke-width="2.2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none"/>',
-  patreon: '<circle cx="14.5" cy="9.5" r="6" stroke-width="2.2"/><path d="M4 3.5v17" stroke-width="3" stroke-linecap="round"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  arrowLeft: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  arrowUpRight: '<path d="M7 17 17 7M8 7h9v9"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+  star: '<path d="M12 2c.6 4.8 2.6 7.4 8 8-5.4.6-7.4 3.2-8 8-.6-4.8-2.6-7.4-8-8 5.4-.6 7.4-3.2 8-8z" fill="currentColor" stroke="none"/>',
+  instagram: '<path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01"/>',
+  x: '<path d="M4 4l11.7 16H20L8.3 4zM4 20l6.8-6.8M20 4l-6.8 6.8"/>',
+  patreon: '<path d="M15 3a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM4 3v18"/>',
   github:
-    '<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/>',
-  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" stroke-width="2.2" stroke-linejoin="round"/>',
-  sun: '<circle cx="12" cy="12" r="4.5" stroke-width="2.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke-width="2.2" stroke-linecap="round"/>',
-  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" stroke-width="2.2" stroke-linejoin="round"/>',
-  arrow: '<path d="M5 12h14M13 6l6 6-6 6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
-  external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-  close: '<path d="M6 6l12 12M18 6L6 18" stroke-width="2.8" stroke-linecap="round"/>',
-  left: '<path d="M15 5l-7 7 7 7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  right: '<path d="M9 5l7 7-7 7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-  mail: '<rect x="3" y="5" width="18" height="14" rx="3" stroke-width="2.2"/><path d="M4 7l8 6 8-6" stroke-width="2.2" stroke-linejoin="round"/>',
-  copy: '<rect x="8" y="8" width="12" height="12" rx="3" stroke-width="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke-width="2.2"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16" stroke-width="2.6" stroke-linecap="round"/>',
-  plus: '<path d="M12 5v14M5 12h14" stroke-width="2.8" stroke-linecap="round"/>',
+    '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.1-1.3-.3-2.5-1-3.5.3-1.2.3-2.4 0-3.5 0 0-1 0-3 1.5-2.6-.5-5.4-.5-8 0C6 2 5 2 5 2c-.3 1.1-.3 2.3 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.4.5-.7 1-.9 1.6-.2.6-.2 1.3-.1 1.9v4M9 18c-4.5 2-5-2-7-2"/>',
+  heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
 };
 
 export type IconName = keyof typeof paths;
 
-export const icon = (name: IconName, size = 22) =>
-  `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${paths[name]}</svg>`;
+export const icon = (name: IconName, size = 20) =>
+  `<svg class="icon icon-${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;

@@ -1,7 +1,5 @@
 import { icon } from '../components/icons';
-import { doodle } from '../components/doodles';
 import { esc } from '../core/dom';
-import { popLetters } from '../core/motion';
 import type { Page } from '../core/router';
 import { t } from '../i18n';
 
@@ -10,13 +8,11 @@ export const notFound: Page = {
   render: () => {
     const n = t().notFound;
     return `
-    <section class="page-head wrap nf">
-      ${doodle('spiral', 'nf-star', 'var(--sky)')}
-      <h1 class="page-title nf-code" data-split>404</h1>
-      <h2 data-reveal="up">${esc(n.title)}</h2>
-      <p class="page-sub" data-reveal="up">${esc(n.text)}</p>
-      <a class="btn btn-crimson" href="/" data-reveal="pop" data-magnetic>${icon('left')} ${esc(n.back)}</a>
+    <section class="nf wrap">
+      <p class="nf-code rise" aria-hidden="true">404</p>
+      <h1 class="h2 rise" style="animation-delay:.06s">${esc(n.title)}</h1>
+      <p class="rise" style="animation-delay:.12s">${esc(n.text)}</p>
+      <a class="btn btn-primary rise" style="animation-delay:.18s" href="/">${icon('arrowLeft', 18)}${esc(n.back)}</a>
     </section>`;
   },
-  mount: (root) => popLetters(root),
 };

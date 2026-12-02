@@ -2,10 +2,6 @@ import type { L } from '../i18n';
 
 export interface Project {
   name: string;
-  /** Qual símbolo do Missão Verde marca o card (1 a 5). */
-  symbol: 1 | 2 | 3 | 4 | 5;
-  /** Cor do card (variável CSS do tema). */
-  color: 'crimson' | 'sky' | 'orchid';
   status: 'live' | 'wip' | 'active';
   text: L;
   stack: string[];
@@ -16,8 +12,6 @@ export interface Project {
 export const projects: Project[] = [
   {
     name: 'TetOS',
-    symbol: 4,
-    color: 'crimson',
     status: 'active',
     text: {
       pt: 'A Teto: minha assistente no WhatsApp, com memória de longo prazo, visão, lembretes, busca na web e uma personalidade bem dela.',
@@ -25,11 +19,10 @@ export const projects: Project[] = [
     },
     stack: ['Node.js', 'Express', 'Baileys', 'IA'],
     repo: 'https://github.com/saygabbis/TetOS',
+    live: 'https://tetos.amysuu.cloud',
   },
   {
     name: 'DailyWays',
-    symbol: 1,
-    color: 'sky',
     status: 'live',
     text: {
       pt: 'App de produtividade visual: quadros kanban, tarefas recorrentes, "Meu Dia", whiteboard infinito e colaboração em tempo real.',
@@ -41,8 +34,6 @@ export const projects: Project[] = [
   },
   {
     name: 'EVEREST',
-    symbol: 2,
-    color: 'orchid',
     status: 'wip',
     text: {
       pt: 'Rede e ecossistema de plugins de Minecraft focados no Brasil: minigames, PvP 1.8, survival e sistemas modulares.',
@@ -53,8 +44,6 @@ export const projects: Project[] = [
   },
   {
     name: 'StepByStep',
-    symbol: 5,
-    color: 'crimson',
     status: 'wip',
     text: {
       pt: 'Mod de qualidade de vida pra Minecraft, feito pra rodar em vários loaders (Fabric, NeoForge e Forge) e várias versões.',

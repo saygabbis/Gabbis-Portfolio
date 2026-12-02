@@ -1,28 +1,87 @@
-import { doodle } from '../components/doodles';
 import { gsap } from 'gsap';
 import { artTile, bindGallery } from '../components/gallery';
+import { icon } from '../components/icons';
 import { $, $$, each, esc, reducedMotion } from '../core/dom';
-import { popLetters, reveal } from '../core/motion';
-import type { Page } from '../core/router';
-import { art, categories, type ArtCategory } from '../data/art';
+import { reveal } from '../core/motion';
+import { replaceQuery, type Page } from '../core/router';
+import { art, byId, categories, divisions, inCategory, layout, preview, type Art, type ArtCategory } from '../data/art';
 import { t } from '../i18n';
 
 type Filter = ArtCategory | 'all';
 
-const listFor = (f: Filter) => (f === 'all' ? art : art.filter((a) => a.cat === f));
 const currentFilter = (): Filter => {
-  const q = new URLSearchParams(location.search).get('cat') as Filter | null;
-  return q && (q === 'all' || categories.includes(q)) ? q : 'all';
+  const q = new URLSearchParams(location.search).get('cat');
+  return q && (categories as string[]).includes(q) ? (q as ArtCategory) : 'all';
 };
 
-function gridHtml(f: Filter) {
+/** Prévia de uma categoria: as escolhidas em `preview` primeiro, depois a ordem da lista. */
+function previewOf(cat: ArtCategory, n: number) {
+  const all = inCategory(cat);
+  const first = (preview[cat] ?? []).map(byId).filter((a) => a.cat === cat);
+  return [...first, ...all.filter((a) => !first.includes(a))].slice(0, n);
+}
+
+const chip = (id: Filter, label: string, count: number, f: Filter) =>
+  `<button type="button" class="chip" data-filter="${id}" aria-pressed="${id === f}">${esc(label)}<span class="count">${count}</span></button>`;
+
+function filtersHtml(f: Filter) {
   const a = t().art;
-  const note = f !== 'all' && f in a.projectNotes ? a.projectNotes[f as keyof typeof a.projectNotes] : '';
-  const list = listFor(f);
   return `
-    ${note ? `<p class="project-note" data-reveal="up"><b>✦</b> ${esc(note)}</p>` : ''}
-    <p class="count hand">${a.count(list.length)}</p>
-    <div class="masonry" data-stagger>${each(list, (item, i) => artTile(item, i))}</div>`;
+  <div class="filters" role="group" aria-label="${esc(a.filterLabel)}" data-reveal>
+    ${chip('all', a.all, art.length, f)}
+    ${each(
+      divisions,
+      (d) => `
+      <div class="filter-group" role="group" aria-labelledby="fg-${d.id}">
+        <span class="filter-label" id="fg-${d.id}">${esc(a.divisions[d.id].title)}</span>
+        <div class="chip-row">${each(d.cats, (c) => chip(c, a.cats[c], inCategory(c).length, f))}</div>
+      </div>`,
+    )}
+  </div>`;
+}
+
+/** Monta as divisões e categorias do filtro. `flat` é a lista na ordem dos quadros (pro visualizador). */
+function contentHtml(f: Filter) {
+  const a = t().art;
+  const flat: Art[] = [];
+  const shown = divisions.filter((d) => f === 'all' || d.cats.includes(f));
+  const html = each(
+    shown,
+    (d) => `
+    <section class="division" id="${d.id}" aria-labelledby="div-${d.id}">
+      <div class="division-head" data-reveal>
+        <h2 id="div-${d.id}">${esc(a.divisions[d.id].title)}</h2>
+        <span>${esc(a.divisions[d.id].sub)}</span>
+      </div>
+      <div class="cat-list">
+        ${each(
+          d.cats.filter((c) => f === 'all' || c === f),
+          (c) => {
+            const all = inCategory(c);
+            const { ratio, cols } = layout[c];
+            const items = f === 'all' ? previewOf(c, cols) : all;
+            const tiles = each(items, (item) => {
+              flat.push(item);
+              return artTile(item, flat.length - 1, ratio);
+            });
+            const more = f === 'all' && all.length > items.length;
+            return `
+            <div class="cat">
+              <div class="cat-head" data-reveal>
+                <div>
+                  <h3>${esc(a.cats[c])} <small>· ${esc(t().common.pieces(all.length))}</small></h3>
+                  <p>${esc(a.desc[c])}</p>
+                </div>
+                ${more ? `<button type="button" class="lnk" data-filter="${c}">${esc(a.viewAll)}${icon('arrow', 16)}</button>` : ''}
+              </div>
+              <div class="art-grid cols-${cols}${f === 'all' ? ' is-preview' : ''}">${tiles}</div>
+            </div>`;
+          },
+        )}
+      </div>
+    </section>`,
+  );
+  return { html, flat };
 }
 
 export const artPage: Page = {
@@ -31,72 +90,52 @@ export const artPage: Page = {
     const a = t().art;
     const f = currentFilter();
     return `
-    <section class="page-head wrap">
-      <h1 class="page-title"><span data-split>${esc(a.title)}</span>${doodle('underline', 'title-underline', 'var(--crimson)')}</h1>
-      <p class="page-sub" data-reveal="up">${esc(a.sub)}</p>
-    </section>
-    <section class="wrap">
-      <div class="filters" role="tablist" data-reveal="up">
-        <span class="filter-blob" aria-hidden="true"></span>
-        ${each(['all', ...categories] as Filter[], (c) => `<button class="filter" role="tab" data-filter="${c}" aria-selected="${c === f}">${esc(a.filters[c])}</button>`)}
+    <div class="art-page">
+      <div class="page-head wrap">
+        <h1 class="page-title rise">${esc(a.title)}</h1>
+        <p class="rise" style="animation-delay:.08s">${esc(a.sub)}</p>
       </div>
-      <div class="art-grid">${gridHtml(f)}</div>
-    </section>`;
+      <div class="wrap">
+        ${filtersHtml(f)}
+        <div class="art-content">${contentHtml(f).html}</div>
+      </div>
+    </div>`;
   },
   mount: (root) => {
-    popLetters(root);
-    const grid = $('.art-grid', root)!;
-    const blob = $('.filter-blob', root)!;
+    const page = $('.art-page', root)!;
+    const content = $('.art-content', page)!;
+    const filters = $('.filters', page)!;
     let filter = currentFilter();
     let stopReveal = () => {};
+    bindGallery(content, contentHtml(filter).flat);
 
-    const moveBlob = (instant = false) => {
-      const btn = $(`[data-filter="${filter}"]`, root)!;
-      const vars = { x: btn.offsetLeft, y: btn.offsetTop, width: btn.offsetWidth, height: btn.offsetHeight };
-      if (instant || reducedMotion()) gsap.set(blob, vars);
-      else gsap.to(blob, { ...vars, duration: 0.55, ease: 'back.out(1.7)' });
-    };
-    // a primeira grade já foi animada pelo enhance() da página; só as trocas de filtro precisam de reveal próprio
-    const bind = (withReveal = true) => {
-      bindGallery(grid, listFor(filter));
-      if (!withReveal) return;
+    const swap = () => {
       stopReveal();
-      stopReveal = reveal(grid);
+      const { html, flat } = contentHtml(filter);
+      content.innerHTML = html;
+      gsap.set(content, { clearProps: 'opacity,transform' });
+      bindGallery(content, flat);
+      stopReveal = reveal(content);
+      // se o clique veio de "Ver todas" lá embaixo, volta pros filtros
+      if (filters.getBoundingClientRect().top < 0) filters.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
     };
 
-    requestAnimationFrame(() => moveBlob(true));
-    bind(false);
-    const onResize = () => moveBlob(true);
-    addEventListener('resize', onResize);
-
-    $$('[data-filter]', root).forEach((btn) =>
-      btn.addEventListener('click', () => {
-        const next = btn.dataset.filter as Filter;
-        if (next === filter) return;
-        filter = next;
-        $$('[data-filter]', root).forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
-        moveBlob();
-        history.replaceState({}, '', next === 'all' ? '/art' : `/art?cat=${next}`);
-        const swap = () => {
-          grid.innerHTML = gridHtml(filter);
-          bind();
-        };
-        if (reducedMotion()) return swap();
-        gsap.to($$('.art-tile', grid), {
-          scale: 0.7,
-          opacity: 0,
-          rotate: () => gsap.utils.random(-8, 8),
-          duration: 0.25,
-          stagger: 0.01,
-          ease: 'power2.in',
-          onComplete: swap,
-        });
-      }),
-    );
+    page.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLElement>('[data-filter]');
+      if (!btn) return;
+      const next = btn.dataset.filter as Filter;
+      if (next === filter) return;
+      filter = next;
+      $$('.chip', filters).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === filter)));
+      replaceQuery(filter === 'all' ? '' : `?cat=${filter}`);
+      if (reducedMotion()) return swap();
+      gsap.killTweensOf(content);
+      gsap.to(content, { opacity: 0, y: 8, duration: 0.18, ease: 'power2.in', onComplete: swap });
+    });
 
     return () => {
       stopReveal();
-      removeEventListener('resize', onResize);
+      gsap.killTweensOf(content);
     };
   },
 };

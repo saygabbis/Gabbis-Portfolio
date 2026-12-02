@@ -7,6 +7,11 @@ export interface Video {
   kind: L;
   text: L;
   tools: string[];
+  /**
+   * Quem fez a ilustração original que foi animada. Aparece embaixo do vídeo como "Arte original: nome".
+   * Ex.: { name: '@artista', url: 'https://twitter.com/artista' }. Enquanto estiver vazio, a linha não aparece.
+   */
+  credit?: { name: string; url?: string };
 }
 
 // Pra adicionar um vídeo: coloque o original em media-src/motion, rode `npm run media` e adicione aqui.

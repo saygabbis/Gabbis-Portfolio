@@ -1,87 +1,75 @@
-import { gsap } from 'gsap';
 import { icon } from '../components/icons';
-import { doodle } from '../components/doodles';
-import { $, each, esc, reducedMotion } from '../core/dom';
+import { bindCopy } from '../core/copy';
+import { $, each, esc } from '../core/dom';
 import { openLightbox } from '../core/lightbox';
-import { popLetters } from '../core/motion';
 import type { Page } from '../core/router';
-import { full, thumb } from '../data/art';
+import { full, ratio, thumb } from '../data/art';
 import { EMAIL, socials, type Social } from '../data/socials';
 import { t } from '../i18n';
 
 const groupOrder: Social['group'][] = ['art', 'code', 'support'];
+
+const link = (href: string, ic: string, title: string, sub: string, external = true) => `
+  <li><a class="find-link" href="${href}"${external ? ' target="_blank" rel="noopener"' : ''}>
+    <span class="find-icon">${ic}</span>
+    <span><strong>${esc(title)}</strong><small>${esc(sub)}</small></span>
+  </a></li>`;
 
 export const aboutPage: Page = {
   title: () => t().meta.about,
   render: () => {
     const a = t().about;
     return `
-    <section class="page-head wrap">
-      <h1 class="page-title"><span data-split>${esc(a.title)}</span>${doodle('underline', 'title-underline', 'var(--crimson)')}</h1>
-    </section>
-    <section class="wrap about-grid">
-      <div class="about-photo" data-reveal="pop">
-        <img src="/media/art/full/pfp.webp" alt="Gabbis" />
-        <span class="tape tape-crimson tape-tl" aria-hidden="true"></span><span class="tape tape-sky tape-tr" aria-hidden="true"></span>${doodle('star', 'ap ap-1', 'var(--crimson)')}${doodle('spiral', 'ap ap-2', 'var(--sky)')}
-      </div>
-      <div class="about-text">
-        <h2 class="about-hello" data-reveal="up">${esc(a.hello)}</h2>
-        ${each(a.bio, (p) => `<p data-reveal="up">${esc(p)}</p>`)}
-        <p class="old-name" data-reveal="up"><b>✦</b> ${esc(a.oldName)}</p>
-      </div>
-    </section>
-
-    <section class="section wrap">
-      <h2 class="section-title" data-reveal="up">${esc(a.findTitle)}</h2>
-      <div class="find-grid" data-stagger>
-        ${each(groupOrder, (g) => {
-          const list = socials.filter((s) => s.group === g);
-          // perfis alternativos: o aviso aparece uma vez no grupo, não em cada rede
-          const note = list.every((s) => s.note && s.note === list[0].note) ? list[0].note : undefined;
-          return `
-          <div class="find-group find-${g}" data-reveal="pop">
-            <h3>${esc(a.groups[g])}</h3>
-            ${note ? `<p class="find-note hand">${esc(a.handleNote[note])} ✦</p>` : ''}
-            <ul>
-              ${each(
-                list,
-                (s) => `
-                <li><a href="${s.url}" target="_blank" rel="noopener" class="find-link" data-magnetic>
-                  <span class="find-icon">${icon(s.icon)}</span>
-                  <span><strong>${esc(s.label)}</strong><small>${esc(s.handle)}${s.note && !note ? ` · ${esc(a.handleNote[s.note])}` : ''}</small></span>
-                </a></li>`,
-              )}
-            </ul>
-          </div>`;
-        })}
-        <div class="find-group find-contact" data-reveal="pop">
-          <h3>${esc(a.groups.contact)}</h3>
-          <a class="find-link" href="mailto:${EMAIL}"><span class="find-icon">${icon('mail')}</span><span><strong>E-mail</strong><small>${EMAIL}</small></span></a>
-          <button class="btn btn-small btn-paper copy-mail" data-magnetic>${icon('copy', 18)} <span>${esc(a.emailCopy)}</span></button>
+    <div class="about-page">
+      <section class="about wrap">
+        <div class="about-photo rise"><img src="${full('pfp')}" alt="Gabbis" width="999" height="999" /></div>
+        <div class="about-text">
+          <h1 class="page-title rise">${esc(a.title)}</h1>
+          ${each(a.bio, (p, i) => `<p class="rise${i === 0 ? ' lead' : ''}" style="animation-delay:${0.08 * (i + 1)}s">${esc(p)}</p>`)}
+          <p class="note rise" style="animation-delay:.32s">${icon('star', 16)}<span>${esc(a.oldName)}</span></p>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section wrap">
-      <button class="old-art" data-reveal="up" data-cursor="✦">
-        <img src="${thumb('collage')}" alt="" loading="lazy" />
-        <span class="hand">${esc(a.oldArt)}</span>
-      </button>
-    </section>`;
+      <section class="section wrap" aria-labelledby="find-title">
+        <div class="section-head" data-reveal><div><h2 class="h2" id="find-title">${esc(a.findTitle)}</h2></div></div>
+        <div class="find-grid">
+          ${each(groupOrder, (g) => {
+            const list = socials.filter((s) => s.group === g);
+            // perfis alternativos: o aviso aparece uma vez no grupo, não em cada rede
+            const note = list.every((s) => s.note && s.note === list[0].note) ? list[0].note : undefined;
+            return `
+            <div class="find-group" data-reveal>
+              <h3>${esc(a.groups[g])}</h3>
+              ${note ? `<p class="find-note">${esc(a.handleNote[note])}</p>` : ''}
+              <ul class="find-list">
+                ${each(list, (s) => link(s.url, icon(s.icon, 18), s.label, s.handle + (s.note && !note ? ` · ${a.handleNote[s.note]}` : '')))}
+              </ul>
+            </div>`;
+          })}
+          <div class="find-group" data-reveal>
+            <h3>${esc(a.groups.contact)}</h3>
+            <ul class="find-list">${link(`mailto:${EMAIL}`, icon('mail', 18), 'E-mail', EMAIL, false)}</ul>
+            <button type="button" class="btn btn-ghost btn-sm copy-btn" data-copy="${EMAIL}">${icon('copy', 16)}<span class="copy-label">${esc(a.emailCopy)}</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap">
+        <button type="button" class="card old-art" data-reveal aria-label="${esc(a.oldArt)}">
+          <img class="card-media" src="${thumb('collage')}" alt="" loading="lazy" decoding="async" />
+          <span class="card-shade"></span>
+          <span class="card-go">${icon('arrow', 18)}</span>
+          <span class="card-info"><span class="card-title">${esc(a.oldArt)}</span><span class="card-meta">${esc(a.oldArtSub)}</span></span>
+        </button>
+      </section>
+    </div>`;
   },
   mount: (root) => {
-    popLetters(root);
-    const copy = $<HTMLButtonElement>('.copy-mail', root)!;
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(EMAIL);
-        copy.querySelector('span')!.textContent = t().about.copied;
-        if (!reducedMotion()) gsap.fromTo(copy, { scale: 0.85 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.35)' });
-        setTimeout(() => (copy.querySelector('span')!.textContent = t().about.emailCopy), 1800);
-      } catch {}
-    });
-    $('.old-art', root)!.addEventListener('click', () =>
-      openLightbox([{ type: 'image', src: full('collage'), preview: thumb('collage'), title: t().about.oldArt, meta: 'Pokkie' }], 0),
+    const page = $('.about-page', root)!;
+    const a = t().about;
+    bindCopy(page, a.copied);
+    $('.old-art', page)!.addEventListener('click', () =>
+      openLightbox([{ type: 'image', src: full('collage'), preview: thumb('collage'), title: a.oldArt, meta: 'Pokkie', ratio: ratio('collage') }], 0),
     );
   },
 };

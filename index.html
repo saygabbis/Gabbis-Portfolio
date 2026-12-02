@@ -3,25 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gabbis ✦ arte, motion & código</title>
-    <meta name="description" content="Portfolio da Gabbis (SayGabbis): ilustração digital, motion design, edição e projetos de código." />
-    <meta name="theme-color" content="#f7efe4" />
-    <meta property="og:title" content="Gabbis ✦ arte, motion & código" />
-    <meta property="og:description" content="Ilustração digital, motion design, edição e projetos de código." />
+    <title>Gabbis · artista digital</title>
+    <meta name="description" content="Portfólio da Gabbis: ilustração digital, concept art, motion design e projetos de código." />
+    <meta name="theme-color" content="#FBF8F6" />
+    <meta property="og:title" content="Gabbis · artista digital" />
+    <meta property="og:description" content="Ilustração digital, concept art, motion design e projetos de código." />
     <meta property="og:image" content="/media/og.webp" />
     <link rel="icon" href="/favicon.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:ital,wght@0,400;0,600;0,800;1,400&family=Shantell+Sans:wght,BNCE,INFM@300..800,-100..100,0..100&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script>
       // aplica o tema antes de pintar, pra não piscar
-      try {
-        const t = localStorage.getItem('theme');
-        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      } catch { document.documentElement.dataset.theme = 'light'; }
+      (function () {
+        var theme = 'light';
+        try {
+          theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#16131A' : '#FBF8F6');
+      })();
     </script>
   </head>
   <body>

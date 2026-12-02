@@ -1,126 +1,150 @@
-import { doodle } from '../components/doodles';
 import { gsap } from 'gsap';
+import { accordionItem, price } from '../components/blocks';
 import { icon } from '../components/icons';
 import { $, $$, each, esc, reducedMotion } from '../core/dom';
 import { openLightbox } from '../core/lightbox';
-import { popLetters } from '../core/motion';
 import type { Page } from '../core/router';
-import { full, thumb } from '../data/art';
+import { full, ratio, thumb } from '../data/art';
 import { COMMISSIONS_OPEN, tiers, WAITLIST_URL } from '../data/shop';
-import { lang, t, tr } from '../i18n';
+import { t, tr } from '../i18n';
 
-const price = (brl: number, usd: number) => (lang() === 'pt' ? `R$ ${brl}` : `$${usd}`);
+/** Acordeão abrindo e fechando com animação de altura. */
+function bindAccordion(root: ParentNode) {
+  $$<HTMLDetailsElement>('details.acc', root).forEach((d) => {
+    const summary = d.querySelector('summary')!;
+    const body = d.querySelector<HTMLElement>('.acc-body')!;
+    d.addEventListener('toggle', () => d.classList.toggle('is-open', d.open));
+    summary.addEventListener('click', (e) => {
+      if (reducedMotion()) return;
+      e.preventDefault();
+      gsap.killTweensOf(body);
+      if (d.open && d.classList.contains('is-open')) {
+        d.classList.remove('is-open');
+        gsap.to(body, {
+          height: 0,
+          opacity: 0,
+          duration: 0.25,
+          ease: 'power2.in',
+          onComplete: () => {
+            d.open = false;
+            gsap.set(body, { clearProps: 'height,opacity' });
+          },
+        });
+      } else {
+        d.open = true;
+        d.classList.add('is-open');
+        gsap.fromTo(body, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.45, ease: 'expo.out', clearProps: 'height,opacity' });
+      }
+    });
+  });
+}
 
 export const shopPage: Page = {
   title: () => t().meta.shop,
   render: () => {
     const s = t().shop;
+    const c = t().common;
+    const status = `<span class="pill pill-status ${COMMISSIONS_OPEN ? 'pill-open' : 'pill-closed'}"><span class="dot"></span>${esc(
+      COMMISSIONS_OPEN ? c.shopStatus.open : c.shopStatus.closed,
+    )}</span>`;
+    const check = (text: string) => `<li>${icon('check', 16)}<span>${esc(text)}</span></li>`;
     return `
-    <section class="page-head wrap">
-      <span class="status-pill ${COMMISSIONS_OPEN ? '' : 'is-closed'}" data-reveal="pop"><i></i>${esc(COMMISSIONS_OPEN ? s.status.open : s.status.closed)}</span>
-      <h1 class="page-title"><span data-split>${esc(s.title)}</span>${doodle('underline', 'title-underline', 'var(--crimson)')}</h1>
-      <p class="page-sub" data-reveal="up">${esc(s.sub)}</p>
-    </section>
-
-    <section class="wrap">
-      <div class="tier-grid" data-stagger>
-        ${each(
-          tiers,
-          (tier, i) => `
-          <article class="tier index-card tier-${['crimson', 'sky', 'orchid', 'crimson'][i]}" data-reveal="pop" style="--r:${[-1, 0.8, -0.6, 1.2][i]}deg">
-            <button class="tier-img" data-tier="${i}" data-cursor="✦" aria-label="${esc(tr(tier.name))}">
-              <img src="${thumb(tier.image)}" alt="" loading="lazy" />
-            </button>
-            <h2>${esc(tr(tier.name))}</h2>
-            <p class="tier-price"><small>${esc(s.basePrice)}</small> ${price(tier.brl, tier.usd)}${tier.perUnit ? ` <small>${esc(s.perUnit)}</small>` : ''}</p>
-            <ul class="checks">${each(tier.includes, (inc) => `<li>${esc(tr(inc))}</li>`)}</ul>
-          </article>`,
-        )}
-      </div>
-      <p class="disclaimer" data-reveal="up">${esc(s.disclaimer)}</p>
-    </section>
-
-    <section class="section wrap">
-      <h2 class="section-title" data-reveal="up">${esc(s.processTitle)}</h2>
-      <ol class="steps" data-stagger>
-        ${each(s.process, (p, i) => `<li class="step" data-reveal="up"><span class="step-n">${i + 1}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></li>`)}
-      </ol>
-      <div class="pay-card" data-reveal="up">
-        <h3>${esc(s.paymentTitle)}</h3>
-        <ul class="checks">${each(s.payment, (p) => `<li>${esc(p)}</li>`)}</ul>
-      </div>
-    </section>
-
-    <section class="section wrap two-col">
-      <div>
-        <h2 class="section-title" data-reveal="up">${esc(s.faqTitle)}</h2>
-        <div class="accordion" data-stagger>
-          ${each(s.faq, (f) => `<details data-reveal="up"><summary>${esc(f.q)}<span class="acc-icon">${icon('plus', 18)}</span></summary><div class="acc-body"><p>${esc(f.a)}</p></div></details>`)}
+    <div class="shop-page">
+      <div class="page-head wrap">
+        <div class="page-head-main rise">
+          <h1 class="page-title">${esc(s.title)}</h1>
+          ${status}
         </div>
+        <p class="rise" style="animation-delay:.08s">${esc(s.sub)}</p>
       </div>
-      <div id="terms">
-        <h2 class="section-title" data-reveal="up">${esc(s.termsTitle)}</h2>
-        <p class="terms-intro" data-reveal="up">${esc(s.termsIntro)}</p>
-        <div class="accordion" data-stagger>
-          ${each(s.terms, (term) => `<details data-reveal="up"><summary>${esc(term.t)}<span class="acc-icon">${icon('plus', 18)}</span></summary><div class="acc-body"><p>${esc(term.d)}</p></div></details>`)}
+
+      <section class="wrap" aria-labelledby="tiers-title">
+        <h2 class="sr-only" id="tiers-title">${esc(s.tiersTitle)}</h2>
+        <div class="tiers">
+          ${each(
+            tiers,
+            (tier, i) => `
+            <article class="tier" data-reveal>
+              <button type="button" class="tier-img" data-tier="${i}" aria-label="${esc(tr(tier.name))}">
+                <img src="${thumb(tier.image)}" alt="" loading="lazy" decoding="async" />
+              </button>
+              <div class="tier-body">
+                <h3>${esc(tr(tier.name))}</h3>
+                <p class="price"><small>${esc(c.from)}</small> <strong>${price(tier.brl, tier.usd)}</strong>${tier.perUnit ? ` <small>${esc(s.perUnit)}</small>` : ''}</p>
+                <ul class="checks" aria-label="${esc(s.includes)}">${each(tier.includes, (inc) => check(tr(inc)))}</ul>
+              </div>
+            </article>`,
+          )}
         </div>
-        ${
-          COMMISSIONS_OPEN
-            ? `<label class="agree" data-reveal="up"><input type="checkbox" id="agree" /> <span>${esc(s.agree)}</span></label>
-        <a class="btn btn-crimson btn-big waitlist" href="${WAITLIST_URL}" target="_blank" rel="noopener" aria-disabled="true" data-magnetic>${esc(s.waitlist)} ${icon('external')}</a>`
-            : `<p class="closed-note hand" data-reveal="up">${esc(s.closedNote)}</p>`
-        }
-      </div>
-    </section>`;
+        <p class="disclaimer" data-reveal>${esc(s.disclaimer)}</p>
+      </section>
+
+      <section class="section wrap" aria-labelledby="process-title">
+        <div class="section-head" data-reveal><div><h2 class="h2" id="process-title">${esc(s.processTitle)}</h2></div></div>
+        <ol class="steps">
+          ${each(s.process, (p, i) => `<li class="step" data-reveal><span class="step-n" aria-hidden="true">${i + 1}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></li>`)}
+        </ol>
+        <div class="pay-card" data-reveal>
+          <h3>${esc(s.paymentTitle)}</h3>
+          <ul class="checks checks-row">${each(s.payment, check)}</ul>
+        </div>
+      </section>
+
+      <section class="section wrap two-col">
+        <div>
+          <h2 class="h2 col-title" data-reveal>${esc(s.faqTitle)}</h2>
+          <div class="accordion">${each(s.faq, (f) => accordionItem(f.q, f.a))}</div>
+        </div>
+        <div id="termos">
+          <h2 class="h2 col-title" data-reveal>${esc(s.termsTitle)}</h2>
+          <p class="terms-intro" data-reveal>${esc(s.termsIntro)}</p>
+          <div class="accordion">${each(s.terms, (term) => accordionItem(term.t, term.d))}</div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="pedido" aria-labelledby="order-title">
+        <div class="order-card" data-reveal>
+          <div class="order-text">
+            <h2 class="h2" id="order-title">${esc(s.orderTitle)}</h2>
+            ${status}
+            <p>${esc(COMMISSIONS_OPEN ? s.orderText : s.closedNote)}</p>
+          </div>
+          <div class="order-actions">
+            ${
+              COMMISSIONS_OPEN
+                ? `<label class="agree"><input type="checkbox" id="agree" /> <span>${esc(s.agree)}</span></label>
+                   <a class="btn btn-primary btn-lg waitlist" href="${WAITLIST_URL}" target="_blank" rel="noopener" aria-disabled="true">${esc(s.waitlist)}${icon('arrowUpRight', 18)}</a>`
+                : `<a class="btn btn-ghost btn-lg" href="#contato">${esc(s.contact)}</a>`
+            }
+          </div>
+        </div>
+      </section>
+    </div>`;
   },
   mount: (root) => {
-    popLetters(root);
+    const page = $('.shop-page', root)!;
+    const items = tiers.map((tier) => ({
+      type: 'image' as const,
+      src: full(tier.image),
+      preview: thumb(tier.image),
+      title: tr(tier.name),
+      meta: `${t().common.from} ${price(tier.brl, tier.usd)}`,
+      ratio: ratio(tier.image),
+    }));
+    $$('[data-tier]', page).forEach((btn) => btn.addEventListener('click', () => openLightbox(items, Number(btn.dataset.tier))));
 
-    $$('[data-tier]', root).forEach((btn) =>
-      btn.addEventListener('click', () => {
-        const items = tiers.map((tier) => ({
-          type: 'image' as const,
-          src: full(tier.image),
-          preview: thumb(tier.image),
-          title: tr(tier.name),
-          meta: price(tier.brl, tier.usd),
-        }));
-        openLightbox(items, Number(btn.dataset.tier));
-      }),
-    );
-
-    // acordeão abrindo com animação de altura
-    $$<HTMLDetailsElement>('details', root).forEach((d) => {
-      const summary = d.querySelector('summary')!;
-      const body = d.querySelector<HTMLElement>('.acc-body')!;
-      summary.addEventListener('click', (e) => {
-        if (reducedMotion()) return;
-        e.preventDefault();
-        if (d.open) {
-          gsap.to(body, { height: 0, opacity: 0, duration: 0.3, ease: 'power2.in', onComplete: () => void (d.open = false) });
-          d.classList.remove('is-open');
-        } else {
-          d.open = true;
-          d.classList.add('is-open');
-          gsap.fromTo(body, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.45, ease: 'back.out(1.4)' });
-        }
-      });
-    });
+    bindAccordion(page);
 
     // o botão da lista de espera só libera depois de aceitar os termos
-    const agree = $<HTMLInputElement>('#agree', root);
-    const btn = $<HTMLAnchorElement>('.waitlist', root);
+    const agree = $<HTMLInputElement>('#agree', page);
+    const btn = $<HTMLAnchorElement>('.waitlist', page);
     if (!agree || !btn) return;
-    const sync = () => btn.setAttribute('aria-disabled', String(!agree.checked));
-    agree.addEventListener('change', () => {
-      sync();
-      if (agree.checked && !reducedMotion()) gsap.fromTo(btn, { scale: 0.9, rotate: -3 }, { scale: 1, rotate: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
-    });
+    agree.addEventListener('change', () => btn.setAttribute('aria-disabled', String(!agree.checked)));
     btn.addEventListener('click', (e) => {
       if (agree.checked) return;
       e.preventDefault();
-      if (!reducedMotion()) gsap.fromTo('.agree', { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.25)' });
       agree.focus();
+      if (!reducedMotion()) gsap.fromTo('.agree', { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
     });
   },
 };
